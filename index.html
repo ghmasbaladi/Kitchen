@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>👨‍🍳 شاشة المطبخ - غماس بلدي </title>
+    <link rel="apple-touch-icon" href="https://iili.io/fyEXKps.jpg">
+    <link rel="icon" href="https://iili.io/fyEXKps.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* 🎨 نفس الألوان والتصميم - نافذة الطلب الجديد بحجم صغير جداً، كل شيء ظاهر بدون تمرير */
+        :root {
+            --primary-red: #a00000;
+            --secondary-red: #d00000;
+            --luminous-white: #fff;
+            --text-dark: #333;
+            --text-light: #f0f0f0;
+            --card-bg-light: rgba(255, 255, 255, 0.98);
+            --shadow-soft: rgba(0, 0, 0, 0.25);
+            --shadow-intense: rgba(0, 0, 0, 0.7);
+            --gradient-main: linear-gradient(135deg, var(--secondary-red) 0, var(--primary-red) 100%);
+            --gradient-reverse: linear-gradient(135deg, var(--primary-red) 0, var(--secondary-red) 100%);
+            --status-preparing: #2196f3;
+            --status-completed: #4caf50;
+            --status-bg-preparing: rgba(33, 150, 243, 0.1);
+            --status-bg-completed: rgba(76, 175, 80, 0.1);
+            --btn-done: #28a745;
+            --btn-print: #0d6efd;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--primary-red);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            direction: rtl;
+            text-align: right;
+            font-size: 15px;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        #animated-full-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--primary-red);
+            z-index: -1;
+            overflow: hidden;
+            filter: brightness(1.1) saturate(1.1);
+            animation: backgroundShift 30s ease-in-out infinite alternate;
+            background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.05) 0, rgba(255, 255, 255, 0.05) 1px, transparent 1px, transparent 10px),
+                            repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 0, rgba(255, 255, 255, 0.05) 1px, transparent 1px, transparent 10px);
+            background-size: 20px 20px;
+        }
+
+        @keyframes backgroundShift {
+            0% { background-position: 0 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        #animated-full-background::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at center, rgba(255, 255, 255, 0.1) 0, transparent 50%);
+            opacity: .4;
+            animation: backgroundGlow 15s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+
+        @keyframes backgroundGlow {
+            0% { transform: scale(1); opacity: .4; }
+            50% { transform: scale(1.1); opacity: .5; }
+            100% { transform: scale(1); opacity: .4; }
+        }
+
+        /* ===== شاشة البداية: زر تشغيل النظام ===== */
+        .startup-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, var(--primary-red), #500000);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.8s ease-in-out, visibility 0.8s ease-in-out;
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .startup-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .system-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 30px;
+            box-shadow: 0 0 50px rgba(255,0,0,0.8);
+            border: 5px solid white;
+            animation: pulse 2s infinite;
+        }
+
+        .system-logo img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 30px rgba(255,255,255,0.8); }
+            100% { transform: scale(1.05); box-shadow: 0 0 60px rgba(255,255,255,1); }
+        }
+
+        .system-title {
+            font-size: 2.2em;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 20px black;
+            margin-bottom: 20px;
+        }
+
+        .system-subtitle {
+            font-size: 1.3em;
+            color: rgba(255,255,255,0.9);
+            margin-bottom: 50px;
+        }
+
+        .activate-btn {
+            background: white;
+            color: var(--primary-red);
+            border: none;
+            padding: 22px 60px;
+            font-size: 1.8em;
+            font-weight: 900;
+            border-radius: 70px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 4px solid white;
+            margin-bottom: 40px;
+        }
+
+        .activate-btn i {
+            font-size: 1.8em;
+            color: var(--secondary-red);
+        }
+
+        .activate-btn:hover {
+            transform: scale(1.08);
+            background: var(--gradient-main);
+            color: white;
+            box-shadow: 0 0 50px rgba(255,255,255,0.9);
+        }
+
+        .activate-btn:hover i {
+            color: white;
+        }
+
+        .system-hint {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.2em;
+            background: rgba(0,0,0,0.3);
+            padding: 15px 30px;
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* ============================================================= */
+        /*  🚀  نافذة الطلب الجديد - تصميم صغير جداً، كل شيء ظاهر */
+        /*     بدون أي تمرير - مثالية للموظف */
+        /* ============================================================= */
+        
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 9998;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        .popup-overlay.active {
+            display: flex;
+        }
+
+        .new-order-popup {
+            position: relative;
+            width: 100%;
+            max-width: 480px;
+            max-height: 95vh;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 15px 40px var(--shadow-intense), 0 0 0 4px rgba(255, 255, 255, 0.6), 0 0 0 8px var(--secondary-red);
+            z-index: 9999;
+            overflow: hidden;
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 3px solid var(--secondary-red);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.3); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .popup-header {
+            background: var(--gradient-main);
+            color: white;
+            padding: 8px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid white;
+            flex-shrink: 0;
+        }
+
+        .popup-header h3 {
+            font-size: 1.2em;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+        }
+
+        .popup-header i {
+            font-size: 1.1em;
+        }
+
+        .popup-body {
+            padding: 12px 16px;
+            background: #fffbfb;
+            overflow-y: visible;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .popup-order-id {
+            font-size: 1.3em;
+            font-weight: 900;
+            color: var(--primary-red);
+            text-align: center;
+            padding: 6px 10px;
+            background: rgba(160,0,0,0.05);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 2px dashed var(--secondary-red);
+            letter-spacing: 1px;
+        }
+
+        .popup-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .popup-detail-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 6px 10px;
+            border: 1px solid rgba(160,0,0,0.1);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .popup-detail-card .label {
+            font-size: 0.65em;
+            color: #666;
+            display: block;
+            margin-bottom: 2px;
+            font-weight: 700;
+        }
+
+        .popup-detail-card .value {
+            font-size: 0.95em;
+            font-weight: 900;
+            color: var(--primary-red);
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        .popup-detail-card i {
+            margin-left: 4px;
+            color: var(--secondary-red);
+            width: 14px;
+            text-align: center;
+            font-size: 0.8em;
+        }
+
+        .popup-section-title {
+            font-weight: 900;
+            margin: 6px 0 6px 0;
+            color: var(--primary-red);
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px solid rgba(160,0,0,0.1);
+            padding-bottom: 4px;
+        }
+
+        .popup-items {
+            max-height: 110px;
+            overflow-y: auto;
+            background: white;
+            border-radius: 10px;
+            padding: 2px 0;
+            margin-bottom: 10px;
+            border: 1px solid #eee;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .popup-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .popup-item:last-child { border-bottom: none; }
+
+        .popup-item-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 0.85em;
+        }
+        .popup-item-qty {
+            background: var(--primary-red);
+            color: white;
+            padding: 1px 8px;
+            border-radius: 16px;
+            font-size: 0.75em;
+            font-weight: 900;
+        }
+        .popup-item-price {
+            color: var(--secondary-red);
+            font-weight: 800;
+            font-size: 0.85em;
+        }
+
+        .popup-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(160,0,0,0.06);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 900;
+            color: var(--primary-red);
+            margin: 6px 0 8px;
+            border: 1px solid rgba(160,0,0,0.15);
+        }
+
+        /* ===== شريط التقدم المدمج - بحجم صغير جداً ===== */
+        .popup-timer-integrated {
+            background: linear-gradient(to right, #fff4f4, white);
+            border-radius: 10px;
+            padding: 6px 12px;
+            margin: 4px 0 8px;
+            border: 1.5px solid var(--secondary-red);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(160,0,0,0.1);
+        }
+
+        .timer-icon-integrated {
+            width: 32px;
+            height: 32px;
+            background: var(--gradient-main);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1em;
+            flex-shrink: 0;
+            border: 2px solid white;
+            box-shadow: 0 0 8px rgba(160,0,0,0.4);
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(160,0,0,0.4); }
+            70% { box-shadow: 0 0 0 6px rgba(160,0,0,0); }
+            100% { box-shadow: 0 0 0 0 rgba(160,0,0,0); }
+        }
+
+        .timer-info-integrated {
+            flex-grow: 1;
+        }
+
+        .timer-text-integrated {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+            font-weight: 800;
+            color: var(--primary-red);
+            font-size: 0.75em;
+        }
+
+        .timer-counter-integrated {
+            font-size: 0.85em;
+            background: rgba(160,0,0,0.1);
+            padding: 1px 8px;
+            border-radius: 16px;
+            direction: ltr;
+            font-family: monospace;
+            font-weight: 900;
+        }
+
+        .progress-container-integrated {
+            width: 100%;
+            height: 8px;
+            background-color: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #ddd;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .progress-bar-fill-integrated {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #ff4d4d, var(--primary-red));
+            border-radius: 12px;
+            transition: width 1s linear;
+            position: relative;
+        }
+
+        .progress-bar-fill-integrated::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            animation: shimmer 1.8s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* زر تم الاستلام - بحجم مضغوط */
+        .btn-receive-order {
+            width: 100%;
+            padding: 10px;
+            background: var(--gradient-main);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid white;
+            margin-top: 4px;
+            box-shadow: 0 4px 12px rgba(160,0,0,0.5);
+            letter-spacing: 0.5px;
+        }
+
+        .btn-receive-order:hover {
+            transform: scale(1.01);
+            background: linear-gradient(135deg, #b00000, #a00000);
+            box-shadow: 0 6px 18px rgba(255,0,0,0.7);
+        }
+
+        .btn-receive-order i {
+            font-size: 1em;
+        }
+
+        /* تم إخفاء شريط التقدم السفلي نهائياً */
+        .alert-timer-bar {
+            display: none !important;
+        }
+
+        /* ===== المحتوى الرئيسي (بدون تغيير في الهيكل) ===== */
+        #main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+            opacity: 1;
+            transition: opacity 0.5s;
+        }
+
+        .header {
+            text-align: center;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 10px 30px var(--shadow-intense);
+            margin-bottom: 30px;
+            border-bottom: 5px solid var(--secondary-red);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-logo-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            overflow: hidden;
+            background-color: var(--luminous-white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 25px var(--primary-red);
+            border: 3px solid var(--secondary-red);
+        }
+
+        .header-logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .header-title {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.8em;
+            color: var(--primary-red);
+            text-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        .stats-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: var(--gradient-main);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 2px solid var(--luminous-white);
+        }
+
+        .stat-card i {
+            font-size: 1.5em;
+            margin-left: 10px;
+        }
+        .stat-number { font-size: 1.8em; font-weight: 900; }
+        .stat-label { font-size: 0.9em; opacity: 0.9; }
+
+        .kitchen-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .kitchen-tab {
+            background: white;
+            border: 3px solid var(--secondary-red);
+            cursor: pointer;
+            padding: 15px 35px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.1em;
+            color: var(--text-dark);
+            font-weight: 800;
+            border-radius: 50px;
+            transition: all .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .kitchen-tab.active {
+            background: var(--gradient-main);
+            color: white;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(160,0,0,0.5);
+            border-color: white;
+        }
+
+        .kitchen-tab .badge {
+            background: var(--primary-red);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 25px;
+            font-size: 0.8em;
+        }
+        .kitchen-tab.active .badge {
+            background: white;
+            color: var(--primary-red);
+        }
+
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+        }
+
+        .order-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px var(--shadow-intense);
+            border: 3px solid var(--primary-red);
+            transition: all 0.3s ease;
+            position: relative;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .order-header {
+            background: var(--gradient-main);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--luminous-white);
+        }
+
+        .order-id {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.2em;
+            font-weight: 900;
+        }
+
+        .order-time {
+            font-size: 0.9em;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 14px;
+            border-radius: 20px;
+            direction: ltr;
+            font-family: monospace;
+        }
+
+        .order-body { padding: 20px; }
+        .customer-info {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-right: 5px solid var(--secondary-red);
+        }
+        .customer-name {
+            font-size: 1.2em;
+            font-weight: 900;
+            color: var(--primary-red);
+            margin-bottom: 5px;
+        }
+        .customer-detail {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            color: var(--text-dark);
+        }
+        .customer-detail i { color: var(--secondary-red); width: 20px; }
+        .order-items {
+            background: rgba(160,0,0,0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .order-items-title {
+            font-weight: 900;
+            color: var(--primary-red);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(160,0,0,0.2);
+        }
+        .order-item:last-child { border-bottom: none; }
+        .item-name { font-weight: 700; }
+        .item-quantity {
+            background: var(--primary-red);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+        .item-price { color: var(--secondary-red); font-weight: 700; }
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(to right, rgba(160,0,0,0.1), transparent);
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 1.2em;
+            font-weight: 900;
+            color: var(--primary-red);
+        }
+        .order-notes {
+            background: #fff3cd;
+            border-right: 5px solid #856404;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.95em;
+        }
+        .order-notes i { color: #856404; margin-left: 8px; }
+        .order-footer {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 2px solid rgba(160,0,0,0.1);
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 900;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        .status-preparing {
+            background: var(--status-bg-preparing);
+            color: var(--status-preparing);
+            border: 2px solid var(--status-preparing);
+        }
+        .status-completed {
+            background: var(--status-bg-completed);
+            color: var(--status-completed);
+            border: 2px solid var(--status-completed);
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: white;
+            border: 2px solid white;
+        }
+        .action-btn:active { transform: scale(0.96); }
+        .btn-done {
+            background: var(--btn-done);
+            box-shadow: 0 4px 10px rgba(40,167,69,0.4);
+        }
+        .btn-done:hover { background: #218838; transform: translateY(-2px); }
+        .btn-print {
+            background: var(--btn-print);
+            box-shadow: 0 4px 10px rgba(13,110,253,0.4);
+        }
+        .btn-print:hover { background: #0b5ed7; transform: translateY(-2px); }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 30px;
+            border: 3px solid var(--primary-red);
+        }
+        .empty-state i {
+            font-size: 5em;
+            color: var(--primary-red);
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        .empty-state h3 {
+            font-size: 1.8em;
+            color: var(--primary-red);
+            margin-bottom: 10px;
+        }
+        .notification-banner {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gradient-main);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px var(--shadow-intense);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 10002;
+            animation: slideDown 0.3s ease-out;
+            border: 3px solid white;
+            font-weight: 700;
+        }
+        @keyframes slideDown {
+            from { top: -100px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+
+        .sound-toggle, .refresh-btn {
+            background: white;
+            color: var(--primary-red);
+            border: 2px solid var(--secondary-red);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .refresh-btn {
+            background: var(--gradient-main);
+            color: white;
+            border-radius: 30px;
+            width: auto;
+            padding: 0 20px;
+            gap: 8px;
+        }
+        .refresh-btn:hover i { transform: rotate(180deg); }
+        .sound-toggle:hover { transform: scale(1.1); }
+
+        @media (max-width: 768px) {
+            .orders-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 15px; }
+            .popup-detail-grid { grid-template-columns: 1fr; }
+            .new-order-popup { max-width: 95%; max-height: 98vh; }
+            .popup-body { padding: 10px; }
+        }
+
+        .main-content-inactive {
+            pointer-events: none;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🎬 شاشة البداية - زر تشغيل النظام -->
+    <div id="startupScreen" class="startup-screen">
+        <div class="system-logo">
+            <img src="https://iili.io/fyEXKps.jpg" alt="شعار غماس بلدي">
+        </div>
+        <h1 class="system-title">👨‍🍳 مطبخ غماس بلدي</h1>
+        <div class="system-subtitle">نظام إدارة الطلبات الذكي</div>
+        <button id="activateSystemBtn" class="activate-btn">
+            <i class="fas fa-play-circle"></i>
+            تشغيل النظام
+        </button>
+        <div class="system-hint">
+            <i class="fas fa-volume-up"></i> اضغط هنا لتفعيل التنبيهات الصوتية والبدء
+        </div>
+    </div>
+
+    <div id="animated-full-background"></div>
+    
+    <!-- المحتوى الرئيسي -->
+    <div id="main-content" style="opacity: 0;">
+        <header class="header">
+            <div class="header-logo">
+                <div class="header-logo-circle">
+                    <img src="https://iili.io/fyEXKps.jpg" alt="شعار غماس بلدي">
+                </div>
+                <h1 class="header-title">👨‍🍳 شاشة المطبخ</h1>
+            </div>
+            <div class="stats-container" id="statsContainer">
+                <div class="stat-card">
+                    <i class="fas fa-utensils"></i>
+                    <div class="stat-number" id="preparingCount">0</div>
+                    <div class="stat-label">قيد التحضير</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="stat-number" id="completedCount">0</div>
+                    <div class="stat-label">مكتمل اليوم</div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <button class="sound-toggle" id="soundToggle">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+                <button class="refresh-btn" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i> تحديث
+                </button>
+            </div>
+        </header>
+        
+        <div class="kitchen-tabs">
+            <button class="kitchen-tab active" data-status="preparing">
+                <i class="fas fa-utensils"></i>
+                قيد التحضير
+                <span class="badge" id="preparingBadge">0</span>
+            </button>
+            <button class="kitchen-tab" data-status="completed">
+                <i class="fas fa-check-double"></i>
+                الطلبات المكتملة
+                <span class="badge" id="completedBadge">0</span>
+            </button>
+            <button class="kitchen-tab" data-status="all">
+                <i class="fas fa-list"></i>
+                جميع الطلبات
+                <span class="badge" id="totalBadge">0</span>
+            </button>
+        </div>
+        
+        <div id="ordersContainer" class="orders-grid">
+            <div class="empty-state">
+                <i class="fas fa-utensils"></i>
+                <h3>لا توجد طلبات حالياً</h3>
+                <p>سيتم عرض الطلبات الجديدة هنا فور وصولها</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!--  🚀 نافذة الطلب الجديد - تصميم صغير جداً جداً            -->
+    <!--     كل التفاصيل ظاهرة، لا يوجد أي تمرير على الإطلاق     -->
+    <!-- ======================================================== -->
+    <div id="popupOverlay" class="popup-overlay">
+        <div id="newOrderPopup" class="new-order-popup">
+            <div class="popup-header">
+                <h3><i class="fas fa-bell"></i> طلب جديد!</h3>
+            </div>
+            <div class="popup-body">
+                <div id="popupOrderId" class="popup-order-id">#0000</div>
+                
+                <div class="popup-detail-grid">
+                    <div class="popup-detail-card">
+                        <span class="label"><i class="fas fa-user"></i> العميل</span>
+                        <span class="value" id="popupCustomerName">-</span>
+                    </div>
+                    <div class="popup-detail-card">
+                        <span class="label"><i class="fas fa-phone"></i> الهاتف</span>
+                        <span class="value" id="popupCustomerPhone" dir="ltr">-</span>
+                    </div>
+                    <div class="popup-detail-card">
+                        <span class="label"><i class="fas fa-store"></i> الفرع</span>
+                        <span class="value" id="popupBranch">-</span>
+                    </div>
+                    <div class="popup-detail-card">
+                        <span class="label"><i class="fas fa-calendar"></i> الوقت</span>
+                        <span class="value" id="popupTime">-</span>
+                    </div>
+                </div>
+                
+                <div class="popup-section-title">
+                    <i class="fas fa-shopping-basket"></i> الأصناف
+                </div>
+                <div id="popupItemsList" class="popup-items"></div>
+                
+                <div class="popup-total-row">
+                    <span>💰 الإجمالي</span>
+                    <span id="popupTotal">0 د.أ</span>
+                </div>
+
+                <!-- شريط التقدم المدمج - بحجم صغير جداً -->
+                <div id="popupTimerIntegrated" class="popup-timer-integrated">
+                    <div class="timer-icon-integrated">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="timer-info-integrated">
+                        <div class="timer-text-integrated">
+                            <span class="timer-label"><i class="fas fa-hourglass-half"></i> وقت الاستلام</span>
+                            <span class="timer-counter-integrated" id="timerCounterIntegrated">01:00</span>
+                        </div>
+                        <div class="progress-container-integrated">
+                            <div id="progressBarFillIntegrated" class="progress-bar-fill-integrated" style="width: 0%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- زر تم استلام الطلب - بحجم مضغوط -->
+                <button id="receiveOrderBtn" class="btn-receive-order">
+                    <i class="fas fa-check-circle"></i> تم استلام الطلب
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- صوت جديد - غير مزعج ومناسب للتنبيه -->
+    <audio id="notificationSound" preload="auto" style="display: none;" loop>
+        <source src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        (function() {
+            'use strict';
+            
+            // ==================== مفاتيح التخزين ====================
+            const STORAGE_KEYS = {
+                MASTER: 'ghmas_orders_master',
+                KITCHEN: 'ghmas_kitchen_orders',
+                ORDER_COUNTER: 'ghmas_sequential_counter'
+            };
+
+            // ==================== حالة التطبيق ====================
+            const KitchenState = {
+                isSystemActive: false,
+                currentStatus: 'preparing',
+                allOrders: [],
+                soundEnabled: true,
+                refreshInterval: null,
+                isPopupActive: false,
+                timerInterval: null,
+                alertEndTime: null,
+                currentAlertOrder: null,
+                lastKnownOrderIds: new Set(),
+                isFirstLoad: true
+            };
+
+            // ==================== عداد الطلبات التسلسلي ====================
+            const SequentialCounter = {
+                _counter: parseInt(localStorage.getItem(STORAGE_KEYS.ORDER_COUNTER) || '0'),
+                
+                getNextNumber: function() {
+                    this._counter += 1;
+                    localStorage.setItem(STORAGE_KEYS.ORDER_COUNTER, this._counter.toString());
+                    return this._counter;
+                },
+                
+                setCounter: function(value) {
+                    this._counter = parseInt(value) || 0;
+                    localStorage.setItem(STORAGE_KEYS.ORDER_COUNTER, this._counter.toString());
+                },
+                
+                getCurrent: function() {
+                    return this._counter;
+                }
+            };
+
+            // ==================== عناصر DOM ====================
+            const DOM = {
+                startupScreen: document.getElementById('startupScreen'),
+                activateBtn: document.getElementById('activateSystemBtn'),
+                mainContent: document.getElementById('main-content'),
+                ordersContainer: document.getElementById('ordersContainer'),
+                preparingCount: document.getElementById('preparingCount'),
+                completedCount: document.getElementById('completedCount'),
+                preparingBadge: document.getElementById('preparingBadge'),
+                completedBadge: document.getElementById('completedBadge'),
+                totalBadge: document.getElementById('totalBadge'),
+                soundToggle: document.getElementById('soundToggle'),
+                refreshBtn: document.getElementById('refreshBtn'),
+                notificationSound: document.getElementById('notificationSound'),
+                tabs: document.querySelectorAll('.kitchen-tab'),
+                popupOverlay: document.getElementById('popupOverlay'),
+                receiveOrderBtn: document.getElementById('receiveOrderBtn'),
+                popupOrderId: document.getElementById('popupOrderId'),
+                popupCustomerName: document.getElementById('popupCustomerName'),
+                popupCustomerPhone: document.getElementById('popupCustomerPhone'),
+                popupBranch: document.getElementById('popupBranch'),
+                popupTime: document.getElementById('popupTime'),
+                popupItemsList: document.getElementById('popupItemsList'),
+                popupTotal: document.getElementById('popupTotal'),
+                timerCounterIntegrated: document.getElementById('timerCounterIntegrated'),
+                progressBarFillIntegrated: document.getElementById('progressBarFillIntegrated')
+            };
+
+            // ==================== أداة تنسيق الوقت ====================
+            const TimeFormatter = {
+                format24: function(timestamp) {
+                    if (!timestamp) return '--:--';
+                    try {
+                        const date = new Date(timestamp);
+                        return `${date.getHours().toString().padStart(2,'0')}:${date.getMinutes().toString().padStart(2,'0')}`;
+                    } catch {
+                        return '--:--';
+                    }
+                }
+            };
+
+            // ==================== نظام الفواتير ====================
+            const InvoicePrinter = {
+                print: function(order) {
+                    if (!order) return;
+                    
+                    const invoiceWindow = window.open('', '_blank', 'width=800,height=600');
+                    if (!invoiceWindow) { alert('الرجاء السماح بالنوافذ المنبثقة لطباعة الفاتورة'); return; }
+                    
+                    const items = order.items || [];
+                    const total = parseFloat(order.total) || items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                    
+                    let sequentialNumber = '1';
+                    if (order.orderId) {
+                        const match = order.orderId.match(/#?(\d+)/);
+                        sequentialNumber = match ? match[1] : '1';
+                    }
+                    
+                    const html = `
+                    <!DOCTYPE html>
+                    <html dir="rtl" lang="ar">
+                    <head>
+                        <meta charset="UTF-8">
+                        <title>فاتورة #${sequentialNumber}</title>
+                        <style>
+                            body { font-family: 'Cairo', 'Tajawal', sans-serif; background: #fff; color: #222; padding: 20px; margin:0; }
+                            .invoice-container { max-width: 380px; margin: 0 auto; background: white; border: 2px solid #a00000; border-radius: 24px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+                            .restaurant-header { text-align: center; margin-bottom: 25px; }
+                            .logo { width: 90px; height: 90px; border-radius: 50%; border: 4px solid #a00000; margin-bottom: 15px; object-fit: cover; }
+                            h2 { color: #a00000; margin: 5px 0; font-size: 2em; font-weight: 900; }
+                            .restaurant-name-en { color: #666; font-size: 0.9em; margin-bottom: 15px; letter-spacing: 1px; }
+                            .order-meta { background: #f8f9fa; padding: 15px; border-radius: 16px; margin: 20px 0; display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 0.9em; border: 1px solid #ffe0e0; }
+                            .order-meta span { background: white; padding: 4px 12px; border-radius: 20px; }
+                            .customer-info { background: #fff0f0; padding: 12px; border-radius: 12px; margin-bottom: 20px; text-align: center; border-right: 5px solid #a00000; font-weight: 700; }
+                            .items-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            .items-table th { background: #a00000; color: white; padding: 12px 5px; font-weight: 700; }
+                            .items-table td { padding: 12px 5px; border-bottom: 1px solid #eee; text-align: center; }
+                            .items-table td:first-child { text-align: right; }
+                            .total-section { background: #fff0f0; padding: 18px; border-radius: 16px; font-size: 1.5em; font-weight: 900; color: #a00000; text-align: left; margin-top: 20px; border: 2px dashed #a00000; }
+                            .footer { margin-top: 30px; text-align: center; color: #666; font-size: 0.85em; border-top: 1px dashed #ccc; padding-top: 20px; }
+                            .thanks-message { font-size: 1.3em; font-weight: 900; color: #a00000; margin-bottom: 5px; }
+                            .small-message { font-size: 1em; color: #444; }
+                            .branch-info { background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9em; }
+                            @media print {
+                                body { background: #fff; }
+                                .invoice-container { box-shadow: none; border: 2px solid #a00000; }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="invoice-container">
+                            <div class="restaurant-header">
+                                <img src="https://iili.io/fyEXKps.jpg" class="logo" alt="شعار غماس بلدي">
+                                <h2>غماس بلدي</h2>
+                                <div class="restaurant-name-en">GHAMAS BALADI</div>
+                            </div>
+                            
+                            <div class="branch-info">
+                                <i class="fas fa-store"></i> الفرع: ${order.branch || 'الفرع الرئيسي'} | <i class="fas fa-clock"></i> ${TimeFormatter.format24(order.timestamp)}
+                            </div>
+                            
+                            <div class="order-meta">
+                                <span>📋 #${sequentialNumber}</span>
+                                <span>📅 ${new Date().toLocaleDateString('ar-EG')}</span>
+                                <span>⏰ ${TimeFormatter.format24(order.timestamp)}</span>
+                            </div>
+                            
+                            <div class="customer-info">
+                                <div><i class="fas fa-user"></i> ${order.customerName || 'عميل'}</div>
+                                <div style="font-size: 0.9em; color: #666;"><i class="fas fa-phone"></i> ${order.customerPhone || '__________'}</div>
+                            </div>
+                            
+                            <table class="items-table">
+                                <thead>
+                                    <tr>
+                                        <th>الصنف</th>
+                                        <th>الكمية</th>
+                                        <th>السعر</th>
+                                        <th>الإجمالي</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${items.map(item => `
+                                        <tr>
+                                            <td>${item.name}</td>
+                                            <td>${item.quantity}</td>
+                                            <td>${item.price} د.أ</td>
+                                            <td>${(item.price * item.quantity).toFixed(2)} د.أ</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                            
+                            <div class="total-section">
+                                المجموع: ${total.toFixed(2)} د.أ
+                            </div>
+                            
+                            <div class="footer">
+                                <div class="thanks-message">شكراً لزيارتك 🌟</div>
+                                <div class="small-message">نتمنى لك وجبة شهية وهنية</div>
+                                <div style="margin-top: 15px; color: #999;">نظام غماس بلدي الذكي</div>
+                            </div>
+                        </div>
+                        <script>
+                            setTimeout(() => { window.print(); }, 300);
+                        <\/script>
+                    </body>
+                    </html>
+                    `;
+                    
+                    invoiceWindow.document.write(html);
+                    invoiceWindow.document.close();
+                }
+            };
+
+            // ==================== نظام الصوت (بالصوت الجديد) ====================
+            const AudioActivator = {
+                init: function() { if (DOM.activateBtn) DOM.activateBtn.addEventListener('click', (e) => { e.preventDefault(); this.activateSystem(); }); },
+                activateSystem: function() {
+                    this.forceAudioActivation();
+                    KitchenState.isSystemActive = true;
+                    if (DOM.startupScreen) DOM.startupScreen.classList.add('hidden');
+                    if (DOM.mainContent) DOM.mainContent.style.opacity = '1';
+                    
+                    KitchenSystem.loadOrders(false);
+                    KitchenSystem.startAutoRefresh();
+                    
+                    NotificationSystem.show('✅ تم تشغيل النظام والتنبيهات الصوتية', 'success');
+                },
+                forceAudioActivation: function() {
+                    try { 
+                        if (DOM.notificationSound) { 
+                            DOM.notificationSound.volume = 0.4;
+                            DOM.notificationSound.play()
+                                .then(() => { 
+                                    DOM.notificationSound.pause(); 
+                                    DOM.notificationSound.currentTime = 0; 
+                                    DOM.notificationSound.volume = 0.5; 
+                                })
+                                .catch(e => {}); 
+                        } 
+                    } catch(e) {}
+                },
+                playSound: function() { 
+                    if (KitchenState.isSystemActive && KitchenState.soundEnabled && DOM.notificationSound) { 
+                        DOM.notificationSound.currentTime = 0; 
+                        DOM.notificationSound.loop = true; 
+                        DOM.notificationSound.volume = 0.5;
+                        DOM.notificationSound.play().catch(e => {}); 
+                    } 
+                },
+                stopSound: function() { 
+                    if (DOM.notificationSound) { 
+                        DOM.notificationSound.pause(); 
+                        DOM.notificationSound.currentTime = 0; 
+                        DOM.notificationSound.loop = false; 
+                    } 
+                }
+            };
+
+            // ==================== نظام التنبيه والمؤقت ====================
+            const AlertTimer = {
+                startAlert: function(orderData) {
+                    if (!KitchenState.isSystemActive || !orderData) return;
+                    
+                    if (KitchenState.isPopupActive) return;
+                    
+                    KitchenState.currentAlertOrder = orderData;
+                    KitchenState.isPopupActive = true;
+                    
+                    if (DOM.mainContent) DOM.mainContent.classList.add('main-content-inactive');
+                    
+                    this.showPopup(orderData);
+                    if (DOM.popupOverlay) DOM.popupOverlay.classList.add('active');
+                    
+                    // تشغيل الصوت الجديد
+                    AudioActivator.playSound();
+                    
+                    this.startTimer();
+                },
+
+                startTimer: function() {
+                    this.stopTimer();
+                    const startTime = Date.now();
+                    KitchenState.alertEndTime = startTime + 60000;
+                    
+                    KitchenState.timerInterval = setInterval(() => {
+                        const remaining = KitchenState.alertEndTime - Date.now();
+                        
+                        if (remaining <= 0) {
+                            if (DOM.timerCounterIntegrated) DOM.timerCounterIntegrated.textContent = '00:00';
+                            if (DOM.progressBarFillIntegrated) DOM.progressBarFillIntegrated.style.width = '100%';
+                            return;
+                        }
+                        
+                        const secondsLeft = Math.floor(remaining / 1000);
+                        const minutes = Math.floor(secondsLeft / 60);
+                        const seconds = secondsLeft % 60;
+                        
+                        if (DOM.timerCounterIntegrated) 
+                            DOM.timerCounterIntegrated.textContent = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+                        
+                        if (DOM.progressBarFillIntegrated) 
+                            DOM.progressBarFillIntegrated.style.width = ((60000 - remaining) / 60000 * 100) + '%';
+                    }, 100);
+                },
+
+                stopTimer: function() { 
+                    clearInterval(KitchenState.timerInterval); 
+                    KitchenState.timerInterval = null; 
+                },
+
+                dismissAlert: function() {
+                    AudioActivator.stopSound();
+                    this.stopTimer();
+                    
+                    if (DOM.timerCounterIntegrated) DOM.timerCounterIntegrated.textContent = '01:00';
+                    if (DOM.progressBarFillIntegrated) DOM.progressBarFillIntegrated.style.width = '0%';
+                    
+                    if (DOM.popupOverlay) DOM.popupOverlay.classList.remove('active');
+                    if (DOM.mainContent) DOM.mainContent.classList.remove('main-content-inactive');
+                    
+                    KitchenState.currentAlertOrder = null;
+                    KitchenState.isPopupActive = false;
+                },
+
+                showPopup: function(order) {
+                    if (!order) return;
+                    
+                    if (DOM.popupOrderId) DOM.popupOrderId.textContent = order.orderId || '#0000';
+                    if (DOM.popupCustomerName) DOM.popupCustomerName.textContent = order.customerName || 'عميل';
+                    if (DOM.popupCustomerPhone) DOM.popupCustomerPhone.textContent = order.customerPhone || 'لا يوجد';
+                    if (DOM.popupBranch) DOM.popupBranch.textContent = order.branch || 'غير محدد';
+                    if (DOM.popupTime) DOM.popupTime.textContent = TimeFormatter.format24(order.timestamp);
+                    
+                    if (DOM.popupItemsList) {
+                        const items = order.items || [];
+                        if (items.length === 0) {
+                            DOM.popupItemsList.innerHTML = '<div style="text-align: center; color: #666; padding: 10px;">لا توجد أصناف</div>';
+                        } else {
+                            DOM.popupItemsList.innerHTML = items.map(item => `
+                                <div class="popup-item">
+                                    <span class="popup-item-name">
+                                        <span class="popup-item-qty">${item.quantity}</span>
+                                        ${item.name}
+                                    </span>
+                                    <span class="popup-item-price">${(item.price * item.quantity).toFixed(2)} د.أ</span>
+                                </div>
+                            `).join('');
+                        }
+                    }
+                    
+                    if (DOM.popupTotal) DOM.popupTotal.textContent = `${order.total || '0'} د.أ`;
+                }
+            };
+
+            // ==================== نظام الطلبات ====================
+            const OrderSystem = {
+                getAllOrders: function() {
+                    try {
+                        const masterOrders = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTER) || '[]');
+                        const filtered = masterOrders.filter(o => o.source !== 'test' && o.customerName !== 'عميل تجريبي' && !o.orderId?.includes('ORD-241215'));
+                        
+                        let maxSeq = 0;
+                        const updatedOrders = filtered.map(order => {
+                            if (order.orderId && !/^#?\d+$/.test(order.orderId)) {
+                                const newSeq = SequentialCounter.getNextNumber();
+                                order.orderId = `#${newSeq}`;
+                            } else if (order.orderId && /^#?\d+$/.test(order.orderId)) {
+                                const num = parseInt(order.orderId.replace('#', ''));
+                                if (num > maxSeq) maxSeq = num;
+                            }
+                            return order;
+                        });
+                        
+                        if (maxSeq > 0 && maxSeq >= SequentialCounter.getCurrent()) {
+                            SequentialCounter.setCounter(maxSeq);
+                        }
+                        
+                        localStorage.setItem(STORAGE_KEYS.MASTER, JSON.stringify(updatedOrders));
+                        return updatedOrders;
+                    } catch { return []; }
+                },
+
+                normalizeStatus: function(orders) {
+                    return orders.map(order => {
+                        if (!order.status || order.status === 'pending') {
+                            order.status = 'preparing';
+                        }
+                        return order;
+                    });
+                },
+
+                updateOrderStatus: function(orderId, newStatus) {
+                    try {
+                        let masterOrders = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTER) || '[]');
+                        const masterIndex = masterOrders.findIndex(o => o.orderId === orderId);
+                        if (masterIndex !== -1) {
+                            masterOrders[masterIndex].status = newStatus;
+                            if (newStatus === 'completed') masterOrders[masterIndex].completedAt = new Date().toISOString();
+                            localStorage.setItem(STORAGE_KEYS.MASTER, JSON.stringify(masterOrders));
+                        }
+                        return true;
+                    } catch { return false; }
+                },
+
+                findNewOrders: function(oldOrders, newOrders) {
+                    const oldIds = new Set(oldOrders.map(o => o.orderId));
+                    return newOrders.filter(o => !oldIds.has(o.orderId) && o.status === 'preparing');
+                },
+
+                updateKnownOrders: function(orders) {
+                    KitchenState.lastKnownOrderIds = new Set(orders.map(o => o.orderId));
+                }
+            };
+
+            // ==================== نظام المطبخ ====================
+            const KitchenSystem = {
+                loadOrders: function(checkForNew = true) {
+                    if (!KitchenState.isSystemActive) return;
+                    
+                    const oldOrders = [...KitchenState.allOrders];
+                    const rawOrders = OrderSystem.getAllOrders();
+                    const normalizedOrders = OrderSystem.normalizeStatus(rawOrders);
+                    
+                    KitchenState.allOrders = normalizedOrders;
+                    
+                    this.updateStats();
+                    
+                    if (checkForNew && !KitchenState.isFirstLoad && !KitchenState.isPopupActive) {
+                        const newOrders = OrderSystem.findNewOrders(oldOrders, normalizedOrders);
+                        
+                        if (newOrders.length > 0) {
+                            const latestOrder = newOrders[newOrders.length - 1];
+                            AlertTimer.startAlert(latestOrder);
+                        }
+                    }
+                    
+                    this.filterOrders(KitchenState.currentStatus, true);
+                    
+                    localStorage.setItem(STORAGE_KEYS.KITCHEN, JSON.stringify(KitchenState.allOrders));
+                    
+                    if (KitchenState.isFirstLoad) {
+                        KitchenState.isFirstLoad = false;
+                    }
+                },
+
+                updateStats: function() {
+                    const preparing = KitchenState.allOrders.filter(o => o.status === 'preparing').length;
+                    const completed = KitchenState.allOrders.filter(o => o.status === 'completed').length;
+                    const total = KitchenState.allOrders.length;
+                    
+                    if (DOM.preparingCount) DOM.preparingCount.textContent = preparing;
+                    if (DOM.completedCount) DOM.completedCount.textContent = completed;
+                    if (DOM.preparingBadge) DOM.preparingBadge.textContent = preparing;
+                    if (DOM.completedBadge) DOM.completedBadge.textContent = completed;
+                    if (DOM.totalBadge) DOM.totalBadge.textContent = total;
+                },
+
+                filterOrders: function(status, silent = false) {
+                    KitchenState.currentStatus = status;
+                    
+                    let filtered = [];
+                    if (status === 'all') {
+                        filtered = [...KitchenState.allOrders];
+                    } else {
+                        filtered = KitchenState.allOrders.filter(o => o.status === status);
+                    }
+                    
+                    filtered.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                    
+                    this.displayOrders(filtered);
+                },
+
+                displayOrders: function(orders) {
+                    if (!DOM.ordersContainer || !KitchenState.isSystemActive) return;
+                    
+                    if (orders.length === 0) {
+                        DOM.ordersContainer.innerHTML = `<div class="empty-state"><i class="fas fa-${this.getEmptyStateIcon(KitchenState.currentStatus)}"></i><h3>${this.getEmptyStateMessage(KitchenState.currentStatus)}</h3><p>${this.getEmptyStateDescription(KitchenState.currentStatus)}</p></div>`;
+                        return;
+                    }
+                    
+                    DOM.ordersContainer.innerHTML = orders.map(order => this.createOrderCard(order)).join('');
+                },
+
+                createOrderCard: function(order) {
+                    const time24 = TimeFormatter.format24(order.timestamp);
+                    const statusClass = order.status === 'preparing' ? 'status-preparing' : 'status-completed';
+                    const statusText = order.status === 'preparing' ? 'قيد التحضير' : 'مكتمل';
+                    const items = order.items || [];
+                    
+                    return `<div class="order-card" data-order-id="${order.orderId}">
+                        <div class="order-header">
+                            <span class="order-id">${order.orderId}</span>
+                            <span class="order-time"><i class="far fa-clock"></i> ${time24}</span>
+                        </div>
+                        <div class="order-body">
+                            <div class="customer-info">
+                                <div class="customer-name"><i class="fas fa-user"></i> ${order.customerName || 'عميل'}</div>
+                                <div class="customer-detail"><i class="fas fa-phone"></i><span dir="ltr">${order.customerPhone || 'لا يوجد'}</span></div>
+                                <div class="customer-detail"><i class="fas fa-store"></i><span>${order.branch || 'غير محدد'}</span></div>
+                            </div>
+                            <div class="order-items">
+                                <div class="order-items-title"><i class="fas fa-shopping-basket"></i> الطلب (${order.itemsCount || items.length})</div>
+                                ${items.map(item => `<div class="order-item"><span><span class="item-quantity">${item.quantity}</span><span class="item-name">${item.name}</span></span><span class="item-price">${(item.price * item.quantity).toFixed(2)} د.أ</span></div>`).join('')}
+                                <div class="order-total"><span>المجموع</span><span>${order.total} د.أ</span></div>
+                            </div>
+                            ${order.notes ? `<div class="order-notes"><i class="fas fa-sticky-note"></i> ${order.notes}</div>` : ''}
+                            <span class="status-badge ${statusClass}"><i class="fas ${order.status === 'preparing' ? 'fa-fire' : 'fa-check-circle'}"></i> ${statusText}</span>
+                        </div>
+                        <div class="order-footer">
+                            ${order.status === 'preparing' ? `<button class="action-btn btn-done" onclick="window.KitchenActions.markCompleted('${order.orderId}')"><i class="fas fa-check-circle"></i> Done ✅</button>` : ''}
+                            <button class="action-btn btn-print" onclick="window.KitchenActions.printInvoice('${order.orderId}')"><i class="fas fa-print"></i> طباعة</button>
+                        </div>
+                    </div>`;
+                },
+
+                startAutoRefresh: function() {
+                    if (KitchenState.refreshInterval) clearInterval(KitchenState.refreshInterval);
+                    
+                    KitchenState.refreshInterval = setInterval(() => { 
+                        if (KitchenState.isSystemActive) { 
+                            this.loadOrders(true);
+                        } 
+                    }, 2000);
+                },
+
+                getEmptyStateIcon: function(s) { 
+                    return { 'preparing':'fa-utensils', 'completed':'fa-check-double', 'all':'fa-list' }[s]||'fa-list'; 
+                },
+                
+                getEmptyStateMessage: function(s) { 
+                    return { 'preparing':'لا توجد طلبات قيد التحضير', 'completed':'لا توجد طلبات مكتملة', 'all':'لا توجد طلبات حالياً' }[s]||'لا توجد طلبات'; 
+                },
+                
+                getEmptyStateDescription: function(s) { 
+                    return { 'preparing':'سيتم عرض الطلبات الجديدة مباشرة هنا', 'completed':'سيتم عرض الطلبات المكتملة اليوم هنا', 'all':'جميع الطلبات ستظهر هنا' }[s]||''; 
+                }
+            };
+
+            // ==================== إجراءات المستخدم ====================
+            window.KitchenActions = {
+                markCompleted: function(orderId) {
+                    if (OrderSystem.updateOrderStatus(orderId, 'completed')) {
+                        KitchenSystem.loadOrders(false);
+                        NotificationSystem.show(`✅ تم إكمال الطلب ${orderId}`, 'success');
+                    }
+                },
+
+                printInvoice: function(orderId) {
+                    const order = KitchenState.allOrders.find(o => o.orderId === orderId);
+                    if (order) InvoicePrinter.print(order);
+                    else NotificationSystem.show('❌ الطلب غير موجود', 'error');
+                },
+
+                receiveAndPrepare: function(orderId) {
+                    if (orderId) {
+                        OrderSystem.updateOrderStatus(orderId, 'preparing');
+                    }
+                    AlertTimer.dismissAlert();
+                    KitchenSystem.loadOrders(false);
+                    NotificationSystem.show(`✅ تم استلام الطلب`, 'success');
+                }
+            };
+
+            // ==================== نظام الإشعارات ====================
+            const NotificationSystem = {
+                show: function(message, type = 'info') {
+                    const n = document.createElement('div');
+                    n.className = 'notification-banner';
+                    n.style.background = type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#17a2b8';
+                    n.innerHTML = `<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}"></i> ${message}`;
+                    document.body.appendChild(n);
+                    setTimeout(() => n.remove(), 3000);
+                }
+            };
+
+            // ==================== إعداد مستمعي الأحداث ====================
+            function setupEventListeners() {
+                DOM.tabs.forEach(tab => tab.addEventListener('click', function() {
+                    if (!KitchenState.isSystemActive) return;
+                    DOM.tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    KitchenSystem.filterOrders(this.dataset.status);
+                }));
+
+                if (DOM.refreshBtn) DOM.refreshBtn.addEventListener('click', function() {
+                    if (!KitchenState.isSystemActive) return;
+                    KitchenSystem.loadOrders(true);
+                    NotificationSystem.show('🔄 تم تحديث الطلبات', 'info');
+                });
+
+                if (DOM.soundToggle) DOM.soundToggle.addEventListener('click', function() {
+                    KitchenState.soundEnabled = !KitchenState.soundEnabled;
+                    DOM.soundToggle.innerHTML = KitchenState.soundEnabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+                    NotificationSystem.show(KitchenState.soundEnabled ? '🔊 تم تشغيل التنبيهات' : '🔇 تم إيقاف التنبيهات');
+                });
+
+                if (DOM.receiveOrderBtn) DOM.receiveOrderBtn.addEventListener('click', function() {
+                    if (!KitchenState.isSystemActive || !KitchenState.isPopupActive) return;
+                    
+                    if (KitchenState.currentAlertOrder) {
+                        window.KitchenActions.receiveAndPrepare(KitchenState.currentAlertOrder.orderId);
+                    } else {
+                        AlertTimer.dismissAlert();
+                    }
+                });
+
+                if (DOM.popupOverlay) DOM.popupOverlay.addEventListener('click', (e) => { 
+                    if (e.target === DOM.popupOverlay) {
+                        e.stopPropagation();
+                    }
+                });
+            }
+
+            // ==================== مراقبة التغييرات من التخزين المحلي ====================
+            window.addEventListener('storage', function(e) {
+                if (e.key === STORAGE_KEYS.MASTER && KitchenState.isSystemActive) {
+                    KitchenSystem.loadOrders(true);
+                }
+            });
+
+            // ==================== التهيئة ====================
+            function init() {
+                try {
+                    let masterOrders = JSON.parse(localStorage.getItem(STORAGE_KEYS.MASTER) || '[]');
+                    masterOrders = masterOrders.filter(o => o.source !== 'test' && o.customerName !== 'عميل تجريبي' && !o.orderId?.includes('ORD-241215'));
+                    
+                    let maxSeq = 0;
+                    const updated = masterOrders.map(order => {
+                        if (order.orderId && !/^#?\d+$/.test(order.orderId)) {
+                            const newNum = SequentialCounter.getNextNumber();
+                            order.orderId = `#${newNum}`;
+                        } else if (order.orderId && /^#?\d+$/.test(order.orderId)) {
+                            const num = parseInt(order.orderId.replace('#', ''));
+                            if (num > maxSeq) maxSeq = num;
+                        }
+                        return order;
+                    });
+                    
+                    if (maxSeq > 0 && maxSeq >= SequentialCounter.getCurrent()) {
+                        SequentialCounter.setCounter(maxSeq);
+                    }
+                    
+                    localStorage.setItem(STORAGE_KEYS.MASTER, JSON.stringify(updated));
+                } catch(e) {}
+                
+                AudioActivator.init();
+                setupEventListeners();
+            }
+            
+            init();
+        })();
+    </script>
+</body>
+</html>
